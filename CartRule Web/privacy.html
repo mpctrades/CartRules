@@ -58,7 +58,7 @@
             stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3 3" />
-          </svg> Effective September 8, 2026</span>
+          </svg> Effective December 4, 2026</span>
         <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -111,7 +111,7 @@
           <div class="g-num">02</div>
           <h2>What we collect</h2>
           <p class="lede">Everything CartRules stores exists to make one thing work: enforcing the rules you create.
-            There are three categories.</p>
+            There are four categories.</p>
           <div class="g-body">
             <div class="g-text" style="max-width:680px;">
               <h3><span class="step-n">A</span>Your rule configuration</h3>
@@ -120,16 +120,27 @@
                 This is stored as Shopify metaobjects and metafields owned by the app, inside your own store's data —
                 not in a separate CartRules database.</p>
               <h3 style="margin-top:22px;"><span class="step-n">B</span>Enforcement activity</h3>
-              <p>Each time a rule actually blocks a discount code or caps a quantity, we log: your shop's
-                <code>.myshopify.com</code> domain, which rule fired, the product ID/title involved, a short
-                description of what happened, and a timestamp. This powers the Activity page and dashboard KPIs
-                inside the app — it's how you see that CartRules is working.
+              <p>When a shopper hits one of your rules on the product or cart page (via the optional theme app
+                blocks), or when you use the rule tester, we log: your shop's <code>.myshopify.com</code> domain,
+                which rule fired, the product ID/title involved, the quantities involved, a short description of
+                what happened, a one-way hashed cart key (used only to count distinct carts — it can't be turned back
+                into a cart or a person), and a timestamp. This powers the Activity page and dashboard inside the
+                app. No shopper name, email, address, phone number or customer ID is logged.
               </p>
               <h3 style="margin-top:22px;"><span class="step-n">C</span>Authentication data</h3>
               <p>A Shopify-issued access token and session identifier, created when you install or open the app, so
-                CartRules can make the Shopify Admin API calls it needs (reading products/discounts, reading and
-                writing its own metaobjects). This is never visible to us as a readable password or credential —
-                it's an API token scoped to the permissions you approved at install.</p>
+                CartRules can make the Shopify Admin API calls it needs (see the permission list in section 3). It is a
+                store-level token: it is not tied to a staff account, and we don't store the name or email of the
+                person who installed or opened the app. It's an API token scoped to the permissions you approved at
+                install, never a password.</p>
+              <h3 style="margin-top:22px;"><span class="step-n">D</span>Your store's email address (only for notifications)</h3>
+              <p>Shopify's installation screen says apps can access the store owner's name, email address, phone
+                number and physical address. Shopify shows this because every app can read basic store information.
+                CartRules uses only one of these: your store's email address, read from Shopify at the moment a
+                notification email is sent (a rule that needs attention, scheduled-rule reminders, or the optional
+                weekly summary — you can turn each one off in CartRules → Settings → Notifications). It is
+                not stored in our database. CartRules never reads the store owner's name, phone number or
+                physical address.</p>
             </div>
           </div>
         </section>
@@ -142,14 +153,34 @@
           <div class="g-body">
             <div class="g-text" style="max-width:640px;">
               <ul class="checklist">
-                <li>No customer names, emails, addresses, or phone numbers</li>
+                <li>No customer names, emails, addresses, phone numbers or customer IDs</li>
+                <li>No store owner name, phone number or physical address</li>
                 <li>No order history, order totals, or payment details</li>
                 <li>No browsing behavior, analytics, or advertising trackers on the storefront</li>
                 <li>No access to your Shopify Payments or other financial account details</li>
               </ul>
-              <p style="margin-top:16px;">This matches the app's requested permissions: CartRules asks for
-                <code>read_products</code>, <code>read_discounts</code>, and read/write access to its own
-                metaobjects and their definitions — nothing that grants access to customer or order records.</p>
+              <p style="margin-top:16px;">At checkout, the CartRules check runs inside Shopify. It sees the cart's
+                products and quantities, the checkout country (for market rules), whether the shopper is logged in or buying
+                for a B2B company, and, only for rules that target or exempt customer tags, whether the customer has
+                those tags (for example <code>cartrules-exempt</code>). This is used only to decide whether
+                checkout can continue and is never sent to us or stored.</p>
+              <p style="margin-top:16px;">The permissions CartRules requests, and why:</p>
+              <ul class="checklist">
+                <li><code>read_products</code> — show your products, tags, vendors and collections when you build a
+                  rule, and count products in a group</li>
+                <li><code>read_metaobjects</code>, <code>write_metaobjects</code>,
+                  <code>read_metaobject_definitions</code>, <code>write_metaobject_definitions</code> — save your
+                  rules and settings inside your own store</li>
+                <li><code>read_validations</code>, <code>write_validations</code> — turn the checkout rule on in
+                  Shopify (Settings → Checkout → Checkout rules)</li>
+                <li><code>read_themes</code> — check whether the optional CartRules theme blocks are added to your
+                  theme</li>
+                <li><code>read_markets</code> — let a rule apply only in certain Shopify Markets</li>
+                <li><code>read_locales</code> — show default messages in your store's language</li>
+                <li><code>write_app_proxy</code> — let the theme blocks report rule activity to the app (required by
+                  Shopify for the app proxy)</li>
+              </ul>
+              <p style="margin-top:16px;">None of these grants access to customer records or orders.</p>
             </div>
           </div>
         </section>
@@ -167,6 +198,7 @@
                 <li>Showing you the dashboard, Activity log, and rule-management screens inside the app</li>
                 <li>Operating the billing plan you've chosen (Free, Growth, or Pro) through Shopify's own Billing
                   API — CartRules never handles your card details directly</li>
+                <li>Sending the notification emails you've left on in Settings, to your store's email address</li>
                 <li>Responding when you contact support</li>
                 <li>Keeping the app secure and diagnosing problems when something breaks</li>
               </ul>
@@ -177,13 +209,14 @@
         <section class="g-section" id="sharing">
           <div class="g-num">05</div>
           <h2>Sharing with third parties</h2>
-          <p class="lede">We don't sell data. Full stop.</p>
+          <p class="lede">We don't sell or share your data. Full stop.</p>
           <div class="g-body">
             <div class="g-text" style="max-width:640px;">
               <p>Store-configuration and enforcement-activity data is used only to operate CartRules for you. It's
                 shared with Shopify itself only as required to run the app (for example, the Admin API calls that
                 read products and write the app's own metaobjects). We don't share it with data brokers, advertisers,
-                or any other third party, and we don't use it to build profiles about your customers.</p>
+                or any other third party, and we don't use it to build profiles about your customers. The same applies
+                to your store's email address: it's used only to send you CartRules notifications.</p>
             </div>
           </div>
         </section>
@@ -197,10 +230,12 @@
             <div class="g-text" style="max-width:640px;">
               <ul class="checklist">
                 <li>Your access token and session are deleted immediately when you uninstall the app.</li>
+                <li>Your store's email address is never stored, so there is nothing to delete.</li>
                 <li>Rules and settings are stored as metaobjects/metafields inside your own Shopify store — they're
                   yours, and remain until you remove them yourself (independent of CartRules).</li>
-                <li>Enforcement activity logs are retained only as long as needed to power the Activity page and are
-                  deleted on request (see below) or after prolonged inactivity.</li>
+                <li>Enforcement activity is kept for up to 13 months (the longest history any plan shows), then
+                  deleted automatically. All of it is deleted 48 hours after you uninstall (Shopify's
+                  <code>shop/redact</code> request), or sooner if you ask us (see below).</li>
                 <li>CartRules supports Shopify's mandatory GDPR webhooks — <code>customers/data_request</code>,
                   <code>customers/redact</code>, and <code>shop/redact</code> — and responds to each. Because we
                   don't hold customer personal data in the first place, a customer data request or redaction request
