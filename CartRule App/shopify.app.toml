@@ -88,6 +88,15 @@ url = "https://dev.cartrule.mpctrades.com/proxy"
 subpath = "cartrules"
 prefix = "apps"
 
+# Network access (required from 2026-12-08 for apps with a theme app extension
+# or an app proxy). CartRules' storefront code contacts nothing outside
+# Shopify: theme assets are served from Shopify's CDN, /cart?sections= is the
+# store itself, and /apps/cartrules/events goes through the app proxy on the
+# store's own domain (proxy URLs are excluded by Shopify). The storefront
+# links to no external sites, so no navigation hosts either.
+[network_access]
+allowed_sources = [ ]
+
 [auth]
 redirect_urls = [ "https://dev.cartrule.mpctrades.com/auth/callback" ]
 
