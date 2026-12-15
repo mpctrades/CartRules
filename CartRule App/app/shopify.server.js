@@ -15,6 +15,7 @@ import {
   syncRulesCache,
 } from "./models/rules.server";
 import { getPrimaryLocale, getSettings, setSettings } from "./models/settings.server";
+import { withReadRetries } from "./utils/retryReads";
 
 // The installed @shopify/shopify-api's `ApiVersion` enum tops out at "2025-07"
 // (its latest npm release hasn't been bumped) — over a year stale relative to
@@ -163,7 +164,9 @@ export const addDocumentResponseHeaders = shopify.addDocumentResponseHeaders;
 // as 401 rather than letting it surface as a server error.
 async function authenticateAdmin(request) {
   try {
-    return await shopify.authenticate.admin(request);
+    const context = await shopify.authenticate.admin(request);
+    const graphql = withReadRetries(context.admin.graphql, { shop: context.session.shop });
+    return { ...context, admin: { ...context.admin, graphql } };
   } catch (error) {
     if (error instanceof TypeError && error.code === "ERR_INVALID_URL") {
       throw new Response("Invalid host parameter", { status: 400 });
